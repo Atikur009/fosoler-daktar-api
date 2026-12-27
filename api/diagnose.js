@@ -33,7 +33,7 @@ export default async function handler(req, res) {
       }),
     }
   );
-  if (!r.ok) return res.status(502).json({ error: "AI সার্ভার সাড়া দিচ্ছে না" });
+  if (!r.ok) { const t = await r.text(); return res.status(502).json({ error: "AI সার্ভার সাড়া দিচ্ছে না", upstream: r.status, detail: t.slice(0,300) }); }
   const data = await r.json();
   const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
   try {
