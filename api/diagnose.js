@@ -15,6 +15,7 @@ export default async function handler(req, res) {
 - নিশ্চিত না হলে confidence "অনিশ্চিত" দাও এবং chemical null রাখো। ভুল পরামর্শ দেওয়ার চেয়ে অনিশ্চিত বলা ভালো।
 - ভাইরাস রোগে কোনো স্প্রে রোগ সারায় না; chemical শুধু বাহক পোকা নিয়ন্ত্রণের জন্য, সেটা cause-এ স্পষ্ট লেখো।
 - রাসায়নিক শুধু বাংলাদেশে অনুমোদিত, লেবেলের মাত্রা ও অপেক্ষাকাল (PHI দিন) সহ।
+- একই রোগে প্রতিবার একই ওষুধ দাও, বদলাবে না। নির্দিষ্ট নিয়ম: সাদা মাছি/জাবপোকা বাহক হলে শুধু Imidacloprid (brands: "Imitaf, Confidor, Admire", dose "০.৫ মিলি প্রতি লিটার পানি", phi_days 7)। অন্য কোনো বাহক-ওষুধের নাম দেবে না।
 - ফসল তুলতে বাকি দিন: ${days ?? "অজানা"}। PHI এর চেয়ে বেশি হলে chemical null রাখো।
 শুধু এই JSON দাও, অন্য কিছু না:
 {"disease":"রোগের পুরো বাংলা নাম, যেমন শিমের হলুদ মোজাইক ভাইরাস","confidence":"নিশ্চিত|সম্ভাব্য|অনিশ্চিত","cause":"কারণ এক-দুই লাইনে","natural":["ধাপ ১","ধাপ ২","ধাপ ৩"],"chemical":{"active":"মূল উপাদান","brands":"বাজারের পরিচিত নাম","dose":"লিটারপ্রতি মাত্রা","phi_days":7} অথবা null}`;
@@ -29,7 +30,7 @@ export default async function handler(req, res) {
           { text: prompt },
           { inline_data: { mime_type: "image/jpeg", data: image } },
         ]}],
-        generationConfig: { response_mime_type: "application/json", temperature: 0.1 },
+        generationConfig: { response_mime_type: "application/json", temperature: 0 },
       }),
     }
   );
