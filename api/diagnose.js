@@ -41,7 +41,7 @@ export default async function handler(req, res) {
     if (r.ok) break;
     await new Promise(res2 => setTimeout(res2, 1500));
   }
-  if (!r.ok) return res.status(502).json({ error: "AI সার্ভার এখন ব্যস্ত, একটু পর আবার চেষ্টা করুন" });
+  if (!r.ok) return res.status(502).json({ error: "ব্যস্ত" });
   const data = await r.json();
   const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
   try {
