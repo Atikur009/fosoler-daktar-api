@@ -20,7 +20,7 @@ export default async function handler(req, res) {
 {"disease":"রোগের বাংলা নাম","confidence":"নিশ্চিত|সম্ভাব্য|অনিশ্চিত","cause":"কারণ এক-দুই লাইনে","natural":["ধাপ ১","ধাপ ২","ধাপ ৩"],"chemical":{"active":"মূল উপাদান","brands":"বাজারের পরিচিত নাম","dose":"লিটারপ্রতি মাত্রা","phi_days":7} অথবা null}`;
 
   const r = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
