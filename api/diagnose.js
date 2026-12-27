@@ -22,7 +22,9 @@ export default async function handler(req, res) {
 শুধু এই JSON দাও, অন্য কিছু না:
 {"disease":"রোগের পুরো বাংলা নাম, যেমন শিমের হলুদ মোজাইক ভাইরাস","confidence":"নিশ্চিত|সম্ভাব্য|অনিশ্চিত","cause":"কারণ এক-দুই লাইনে","natural":["ধাপ ১","ধাপ ২","ধাপ ৩"],"chemical":{"active":"মূল উপাদান","brands":"বাজারের পরিচিত নাম","dose":"লিটারপ্রতি মাত্রা","phi_days":7} অথবা null}`;
 
-  const r = await fetch(
+  let r;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    r = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`,
     {
       method: "POST",
@@ -36,7 +38,10 @@ export default async function handler(req, res) {
       }),
     }
   );
-  if (!r.ok) { const t = await r.text(); return res.status(502).json({ error: "AI সার্ভার সাড়া দিচ্ছে না" }); }
+    if (r.ok) break;
+    await new Promise(res2 => setTimeout(res2, 1500));
+  }
+  if (!r.ok) return res.status(502).json({ error: "AI সার্ভার এখন ব্যস্ত, একটু পর আবার চেষ্টা করুন" });
   const data = await r.json();
   const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
   try {
