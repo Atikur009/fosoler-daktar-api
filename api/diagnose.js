@@ -1,0 +1,44 @@
+// ফসলের ডাক্তার — diagnosis API (Vercel serverless)
+// Required env var: GEMINI_API_KEY  (free key from https://aistudio.google.com/apikey)
+export default async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if (req.method === "OPTIONS") return res.status(200).end();
+  if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return res.status(503).json({ error: "সার্ভার এখনো চালু হয়নি" });
+  const { crop, image, days } = req.body || {};
+  if (!image) return res.status(400).json({ error: "ছবি পাওয়া যায়নি" });
+
+  const prompt = `তুমি বাংলাদেশের অভিজ্ঞ উদ্ভিদ রোগ বিশেষজ্ঞ। ফসল: ${crop || "অজানা"}। ছবি দেখে রোগ শনাক্ত করো।
+কঠোর নিয়ম:
+- নিশ্চিত না হলে confidence "অনিশ্চিত" দাও এবং chemical null রাখো। ভুল পরামর্শ দেওয়ার চেয়ে অনিশ্চিত বলা ভালো।
+- ভাইরাস রোগে কোনো স্প্রে রোগ সারায় না; chemical শুধু বাহক পোকা নিয়ন্ত্রণের জন্য, সেটা cause-এ স্পষ্ট লেখো।
+- রাসায়নিক শুধু বাংলাদেশে অনুমোদিত, লেবেলের মাত্রা ও অপেক্ষাকাল (PHI দিন) সহ।
+- ফসল তুলতে বাকি দিন: ${days ?? "অজানা"}। PHI এর চেয়ে বেশি হলে chemical null রাখো।
+শুধু এই JSON দাও, অন্য কিছু না:
+{"disease":"রোগের বাংলা নাম","confidence":"নিশ্চিত|সম্ভাব্য|অনিশ্চিত","cause":"কারণ এক-দুই লাইনে","natural":["ধাপ ১","ধাপ ২","ধাপ ৩"],"chemical":{"active":"মূল উপাদান","brands":"বাজারের পরিচিত নাম","dose":"লিটারপ্রতি মাত্রা","phi_days":7} অথবা null}`;
+
+  const r = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [
+          { text: prompt },
+          { inline_data: { mime_type: "image/jpeg", data: image } },
+        ]}],
+        generationConfig: { response_mime_type: "application/json", temperature: 0.1 },
+      }),
+    }
+  );
+  if (!r.ok) return res.status(502).json({ error: "AI সার্ভার সাড়া দিচ্ছে না" });
+  const data = await r.json();
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  try {
+    return res.status(200).json(JSON.parse(text));
+  } catch {
+    return res.status(502).json({ error: "ফলাফল পড়া গেল না, আবার চেষ্টা করুন" });
+  }
+}
